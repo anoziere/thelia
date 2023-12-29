@@ -10,7 +10,7 @@
  * file that was distributed with this source code.
  */
 
-namespace Thelia\Core;
+namespace Thelia\Core\Service;
 
 use Propel\Generator\Command\ConfigConvertCommand;
 use Propel\Generator\Command\MigrationDiffCommand;
@@ -30,8 +30,10 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Component\Yaml\Yaml;
 use Thelia\Config\DatabaseConfigurationSource;
+use Thelia\Core\Propel\Logger\PropelLogger;
 use Thelia\Core\Propel\Schema\SchemaCombiner;
 use Thelia\Core\Propel\Schema\SchemaLocator;
+use Thelia\Core\Thelia;
 use Thelia\Log\Tlog;
 
 /**
@@ -48,33 +50,7 @@ class PropelInitService
      */
     protected static $PROPEL_CONFIG_CACHE_FILENAME = 'propel.init.php';
 
-    /**
-     * Application environment.
-     *
-     * @var string
-     */
-    protected $environment;
 
-    /**
-     * Whether the application is in debug mode.
-     *
-     * @var bool
-     */
-    protected $debug;
-
-    /**
-     * Map of environment parameters.
-     *
-     * @var array
-     */
-    protected $envParameters = [];
-
-    /**
-     * Propel schema locator service.
-     *
-     * @var SchemaLocator
-     */
-    protected $schemaLocator;
 
     /**
      * @param string        $environment   application environment
@@ -83,15 +59,11 @@ class PropelInitService
      * @param SchemaLocator $schemaLocator propel schema locator service
      */
     public function __construct(
-        $environment,
-        $debug,
-        array $envParameters,
-        SchemaLocator $schemaLocator
+        protected string $environment,
+        protected bool $debug,
+        protected array $envParameters,
+        protected SchemaLocator $schemaLocator
     ) {
-        $this->environment = $environment;
-        $this->debug = $debug;
-        $this->envParameters = $envParameters;
-        $this->schemaLocator = $schemaLocator;
     }
 
     /**
@@ -411,11 +383,10 @@ class PropelInitService
 
             $theliaDatabaseConnection = Propel::getConnection('TheliaMain');
             $theliaDatabaseConnection->setAttribute(ConnectionWrapper::PROPEL_ATTR_CACHE_PREPARES, true);
-
             if ($this->debug) {
-                Propel::getServiceContainer()->setLogger('defaultLogger', Tlog::getInstance());
                 $theliaDatabaseConnection->useDebug(true);
             }
+
         } catch (\Throwable $th) {
             $fs = new Filesystem();
             $fs->remove(THELIA_CACHE_DIR.$this->environment);
@@ -428,4 +399,12 @@ class PropelInitService
 
         return true;
     }
+
+    public function initLogger(PropelLogger $propelLogger): void
+    {
+        if ($this->debug) {
+            Propel::getServiceContainer()->setLogger('TheliaMain', $propelLogger);
+        }
+    }
+
 }

@@ -13,8 +13,10 @@
 namespace WebProfiler;
 
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
+use Thelia\Core\Propel\Logger\PropelLogger;
 use Thelia\Module\BaseModule;
 use TheliaSmarty\Template\DataCollectorSmartyParser;
+use WebProfiler\DataCollector\PropelDataCollector;
 use WebProfiler\DataCollector\SmartyDataCollector;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -55,6 +57,19 @@ class WebProfiler extends BaseModule
                 [
                     'template' => '@WebProfilerModule/debug/dataCollector/smarty.html.twig',
                     'id' => 'smarty',
+                    'priority' => 42,
+                ]
+            );
+
+        $servicesConfigurator->set('data_collector.propel', PropelDataCollector::class)
+            ->args([
+                service(PropelLogger::class),
+            ])
+            ->tag(
+                'data_collector',
+                [
+                    'template' => '@WebProfilerModule/propel/data_collector/collector.html.twig',
+                    'id' => 'propel',
                     'priority' => 42,
                 ]
             );

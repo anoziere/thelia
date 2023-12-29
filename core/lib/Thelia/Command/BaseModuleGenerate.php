@@ -15,7 +15,7 @@ namespace Thelia\Command;
 use Symfony\Component\Filesystem\Filesystem;
 use Thelia\Core\Propel\Schema\SchemaCombiner;
 use Thelia\Core\Propel\Schema\SchemaLocator;
-use Thelia\Core\PropelInitService;
+use Thelia\Core\Service\PropelInitService;
 use Thelia\Module\Validator\ModuleValidator;
 
 /**

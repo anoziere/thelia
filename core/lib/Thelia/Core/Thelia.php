@@ -52,8 +52,10 @@ use Thelia\Core\DependencyInjection\Loader\XmlFileLoader;
 use Thelia\Core\DependencyInjection\TheliaContainer;
 use Thelia\Core\Event\TheliaEvents;
 use Thelia\Core\Hook\BaseHookInterface;
+use Thelia\Core\Propel\Logger\PropelLogger;
 use Thelia\Core\Propel\Schema\SchemaLocator;
 use Thelia\Core\Serializer\SerializerInterface;
+use Thelia\Core\Service\PropelInitService;
 use Thelia\Core\Template\Element\LoopInterface;
 use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Core\Template\TemplateHelperInterface;
@@ -86,8 +88,10 @@ class Thelia extends Kernel
 
     protected $cacheRefresh;
 
-    public function __construct($environment, $debug)
-    {
+    public function __construct(
+        $environment,
+        $debug,
+    ) {
         $loader = new ClassLoader();
 
         $loader->addPsr4('', THELIA_ROOT."var/cache/{$environment}/propel/model");
@@ -405,8 +409,11 @@ class Thelia extends Kernel
 
         $this->initializeBundles();
         $this->initializeContainer();
-
         $container = $this->container;
+
+        /** @var PropelLogger $propelLogger */
+        $propelLogger = $container->get('propel.logger');
+        $this->propelInitService->initLogger($propelLogger);
 
         if ($container->hasParameter('kernel.trusted_hosts') && $trustedHosts = $container->getParameter('kernel.trusted_hosts')) {
             Request::setTrustedHosts($trustedHosts);
